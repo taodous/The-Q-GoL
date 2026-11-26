@@ -26,6 +26,27 @@ class Grid :
 
         self.cells = (survive | birth).astype(np.uint8)
 
+    def resize(self, new_width, new_height):
+        # Nouvelle grille vide, l'ancienne est recopiée au centre :
+        # si elle grandit, on ajoute des cellules mortes autour,
+        # si elle rétrécit, on coupe les bords.
+        new_cells = np.zeros((new_height, new_width), dtype=np.uint8)
+
+        def overlap(old, new):
+            # Renvoie (début dans l'ancienne, début dans la nouvelle, longueur)
+            offset = (new - old) // 2
+            if offset >= 0:
+                return 0, offset, old
+            return -offset, 0, new
+
+        ox, nx, lx = overlap(self.width, new_width)
+        oy, ny, ly = overlap(self.height, new_height)
+        new_cells[ny:ny+ly, nx:nx+lx] = self.cells[oy:oy+ly, ox:ox+lx]
+
+        self.width = new_width
+        self.height = new_height
+        self.cells = new_cells
+
     def set_cell(self,x,y,alive):
         self.cells[y,x] = alive
 
